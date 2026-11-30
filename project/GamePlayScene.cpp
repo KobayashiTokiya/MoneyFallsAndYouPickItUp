@@ -9,6 +9,7 @@
 #include "SkyboxCommon.h"
 #include "Input.h"
 #include "Camera.h"
+#include "CameraNormalState.h"
 #include "Object3d.h"
 #include "Skybox.h"
 #include "Sprite.h"
@@ -16,6 +17,7 @@
 #include "SceneManager.h"
 #include "ScoreManager.h"
 #include "FadeManager.h"
+
 #ifdef USE_IMGUI
 #include "ImGuiManager.h"
 #endif
@@ -36,8 +38,7 @@ void GamePlayScene::Initialize()
 
 	// カメラ
 	camera = new Camera();
-	camera->SetMode(Camera::Mode::Normal);
-
+	
 	// 3Dオブジェクト共通部＆生成
 	Object3dCommon::GetInstance();
 	Object3dCommon::GetInstance()->SetDefaultCamera(camera);
@@ -240,7 +241,7 @@ void GamePlayScene::Initialize()
 	if (player_)
 	{
 		player_->Update();
-		camera->TargetUpdate(player_->GetPosition());
+		camera->UpdateWithTarget(player_->GetPosition());
 	}
 
 	// フェードイン（明転）開始
@@ -314,8 +315,8 @@ void GamePlayScene::Update()
 		// カメラをNormal視点で固定追従させて背景画面を確定させる
 		if (camera && player_)
 		{
-			camera->SetMode(Camera::Mode::Normal);
-			camera->TargetUpdate(player_->GetPosition());
+			camera->ChangeState(std::make_unique<CameraNormalState>());
+			camera->UpdateWithTarget(player_->GetPosition());
 		}
 
 		// 地面や背景の変換行列を更新して静止画を作る
@@ -385,28 +386,10 @@ void GamePlayScene::Update()
 		{
 			player_->Update(timeScale);
 		}
-		
-		if (!Input::GetInstance()->PushKey(DIK_E))
-		{
-			if (Input::GetInstance()->TriggerKey(DIK_1)) { camera->SetMode(Camera::Mode::Normal); }
-			if (Input::GetInstance()->TriggerKey(DIK_2)) { camera->SetMode(Camera::Mode::TopDown); }
-			if (Input::GetInstance()->TriggerKey(DIK_3)) { camera->SetMode(Camera::Mode::BottomUp); }
-		}
 
 		if (camera && player_)
 		{
-			switch (camera->GetMode())
-			{
-			case Camera::Mode::Normal:
-				camera->TargetUpdate(player_->GetPosition());
-				break;
-			case Camera::Mode::TopDown:
-				camera->TopDownUpdate(player_->GetPosition());
-				break;
-			case Camera::Mode::BottomUp:
-				camera->BottomUpUpdate(player_->GetPosition());
-				break;
-			}
+			camera->UpdateWithTarget(player_->GetPosition());
 		}
 
 		// パラメータの反映
@@ -689,7 +672,7 @@ void GamePlayScene::Draw()
 		sprite->Draw(DirectXCommon::GetInstance()->GetCommandList(), lightningTexHandle);
 	}
 
-	if (camera->GetMode() == Camera::Mode::BottomUp && reticleSprite_)
+	if (camera->IsBottomUp() && reticleSprite_)
 	{
 		D3D12_GPU_DESCRIPTOR_HANDLE reticleTexHandle = TextureManager::GetInstance()->GetSrvHandleGPU("Resource/reticle.png");
 		reticleSprite_->Draw(DirectXCommon::GetInstance()->GetCommandList(), reticleTexHandle);

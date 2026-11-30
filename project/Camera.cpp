@@ -1,18 +1,9 @@
 #include "Camera.h"
+#include "CameraNormalState.h"
 #include "Input.h"
 
-void Camera::Update()
-{
-	worldMatrix = MatrixMath::MakeAffineMatrix(transform.scale,transform.rotate,transform.translate);
-	viewMatrix = MatrixMath::Inverse(worldMatrix);
-
-	projectionMatrix = MatrixMath::MakePerspectiveFovMatrix(fovY,aspectRatio,nearClip,farClip);
-
-	viewProjectionMatrix = MatrixMath::Multiply(viewMatrix, projectionMatrix);
-}
-
 Camera::Camera()
-	: transform({ {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} })
+	: transform({ { 1.0f, 1.0f, 1.0f },{ 0.0f, 0.0f, 0.0f },{ 0.0f, 0.0f, 0.0f } })
 	, fovY(0.45f)
 	, aspectRatio(float(WinApp::kClientWidth) / float(WinApp::kClientHeight))
 	, nearClip(0.1f)
@@ -22,46 +13,39 @@ Camera::Camera()
 	, projectionMatrix(MatrixMath::MakePerspectiveFovMatrix(fovY, aspectRatio, nearClip, farClip))
 	, viewProjectionMatrix(MatrixMath::Multiply(viewMatrix, projectionMatrix))
 {
-
+	// 初期状態は通常視点
+	ChangeState(std::make_unique<CameraNormalState>());
 }
 
-void Camera::TargetUpdate(const Vector3& targetPosition)
-{ 
-	transform.translate.x = targetPosition.x + offset_.x;
-	transform.translate.y = targetPosition.y + offset_.y;
-	transform.translate.z = targetPosition.z + offset_.z;
-
-	transform.rotate.x = 0.3f;
-	transform.rotate.y = 0.0f;
-	transform.rotate.z = 0.0f;
-
-	Update();
-}
-
-void Camera::TopDownUpdate(const Vector3& targetPosition)
+void Camera::ChangeState(std::unique_ptr<ICameraState>newState)
 {
-	transform.translate.x = targetPosition.x;
-	transform.translate.y = 40.0f;
-	transform.translate.z = targetPosition.z;
+	if (currentState_)
+	{
+		currentState_->Exit(this);
+	}
+	currentState_ = std::move(newState);
+	if (currentState_)
+	{
+		currentState_->Enter(this);
+	}
+}
 
-	transform.rotate.x = 1.5708f;
-	transform.rotate.y = 0.0f;
-	transform.rotate.z = 0.0f;
-
+void Camera::UpdateWithTarget(const Vector3& targetPosition)
+{
+	if (currentState_)
+	{
+		currentState_->Update(this, targetPosition);
+	}
 	Update();
 }
 
-void Camera::BottomUpUpdate(const Vector3& targetPosition)
+
+void Camera::Update()
 {
-	transform.translate.x = targetPosition.x;
-	transform.translate.y = 7.0f;
-	transform.translate.z = targetPosition.z;
-
-	transform.rotate.x = -1.5708f;
-	transform.rotate.y = 0.0f;
-	transform.rotate.z = 0.0f;
-
-	Update();
+	worldMatrix = MatrixMath::MakeAffineMatrix(transform.scale,transform.rotate,transform.translate);
+	viewMatrix = MatrixMath::Inverse(worldMatrix);
+	projectionMatrix = MatrixMath::MakePerspectiveFovMatrix(fovY,aspectRatio,nearClip,farClip);
+	viewProjectionMatrix = MatrixMath::Multiply(viewMatrix, projectionMatrix);
 }
 
 void Camera::DebugUpdate(Input* input)

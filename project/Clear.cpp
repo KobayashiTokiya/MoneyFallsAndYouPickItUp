@@ -11,6 +11,7 @@
 #include "Object3d.h"
 #include "Object3dCommon.h"
 #include "Camera.h"
+#include "CameraNormalState.h"
 #include "ScoreManager.h"
 #include "ParticleManager.h"
 #ifdef USE_IMGUI
@@ -77,9 +78,8 @@ void Clear::Initialize()
 
 	// カメラの生成（今のまま維持）
 	camera_ = new Camera();
-	camera_->SetMode(Camera::Mode::Normal);
 	camera_->SetTranslate({ 0.0f, 4.0f, -15.0f });
-	camera_->TargetUpdate({ 0.0f, 3.0f, 0.0f });
+	camera_->UpdateWithTarget({ 0.0f, 3.0f, 0.0f });
 	Object3dCommon::GetInstance()->SetDefaultCamera(camera_);
 
 	// 3Dモデルのロード・生成・テクスチャ設定
@@ -310,7 +310,7 @@ void Clear::Update()
 	if (camera_)
 	{
 		camera_->SetTranslate(cameraTranslate_);
-		camera_->TargetUpdate(cameraTarget_);
+		camera_->UpdateWithTarget(cameraTarget_);
 	}
 
 	// 1. ENTERキーで暗転（フェードアウト）開始

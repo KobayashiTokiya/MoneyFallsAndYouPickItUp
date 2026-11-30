@@ -1,7 +1,9 @@
 #pragma once
-
 #include <d3d12.h>
-#include<string>
+#include <string>
+#include <memory>
+
+#include "ITitleMenuState.h"
 #include "DirectXCommon.h"
 #include "Vector.h"
 #include "BaseScene.h"
@@ -25,6 +27,10 @@ public:
 	void Finalize()override;
 	void Update()override;
 	void Draw()override;
+
+	void ChangeMenuState(std::unique_ptr<ITitleMenuState> newState) { menuState_ = std::move(newState); }
+	const Vector3& GetStartTranslate() const { return startTranslate; }
+	const Vector3& GetEndTranslate() const { return endTranslate; }
 private:
 	// 描画関連ポインタ
 	Sprite* sprite = nullptr;
@@ -110,13 +116,8 @@ private:
 	float coinFallSpeeds[kCoinCount] = {};
 	Vector3 coinRotSpeeds[kCoinCount] = {};
 
-	// メニュー選択状態の定義
-	enum class MenuType
-	{
-		kStart,
-		kEnd,
-	};
-	MenuType currentMenu = MenuType::kStart; // 初期選択はスタート
+	// メニュー
+	std::unique_ptr<ITitleMenuState> menuState_ = nullptr;
 
 	// 選択カーソル用コイン
 	Object3d* selectCoinObj = nullptr;

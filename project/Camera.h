@@ -3,44 +3,30 @@
 #include "Matrix.h"
 #include "Vector.h"
 #include "Transform.h"
+#include "ICameraState.h"
 
 #include <string>
+#include <memory>
 
 class Input;
 
-// カメラ
 class Camera
 {
-public://カメラモード
-	enum class Mode
-	{
-		Normal,
-		TopDown,
-		BottomUp,
-		Debug
-	};
+public:
+	Camera();
+	~Camera()=default;
 
-	void SetMode(Mode mode) { mode_ = mode; }
-	Mode GetMode() const { return mode_; }
-
-public://メンバ変数に
 	//更新
 	void Update();
 
+	void UpdateWithTarget(const Vector3& targetPosition);
+
+	void ChangeState(std::unique_ptr<ICameraState>newState);
+
+	bool IsBottomUp() const {return currentState_&& currentState_->IsBottomUp();}
+
 	// 自由移動用の更新関数
 	void DebugUpdate(Input* input);
-
-	//ターゲット(プレイヤー)を追従する更新処理
-	void TargetUpdate(const Vector3& targetPosition);
-
-	//上からのカメラ用の更新処理
-	void TopDownUpdate(const Vector3& targetPosition);
-
-	//下からのカメラ用
-	void BottomUpUpdate(const Vector3& targetPosition);
-
-	//コントラスト
-	Camera();
 public:
 	//setter
 	void SetRotate(const Vector3& rotate) { transform.rotate = rotate; }
@@ -57,6 +43,7 @@ public:
 	const Matrix4x4& GetViewProjectionMatrix()const { return viewProjectionMatrix; }
 	const Vector3& GetRotate()const { return transform.rotate; }
 	const Vector3& GetTranslate() const { return transform.translate; }
+	const Vector3& GetOffset() const { return offset_; }
 
 	Vector3& GetRotateRef() { return transform.rotate; }
 	Vector3& GetTranslateRef() { return transform.translate; }
@@ -80,7 +67,7 @@ private:
 	//三人称用
 	Vector3 offset_ = { 0.0f,10.0f,-25.0f };
 
-	Mode mode_ = Mode::Normal;
-	float topDownHeight_ = 30.0f;
+	// 現在のカメラ状態
+	std::unique_ptr<ICameraState> currentState_ = nullptr;
 };
 
