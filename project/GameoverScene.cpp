@@ -17,6 +17,10 @@
 
 void GameoverScene::Initialize()
 {
+	BaseScene::InitializePostProcess();
+	postProcessEnable_ = true;
+	effectMode_ = BaseScene::PostEffectType::Vignette;
+
 	// 1. テクスチャのロード ＆ インデックス／ハンドルの取得
 	TextureManager::GetInstance()->LoadTexture("Resource/white.png");
 	TextureManager::GetInstance()->LoadTexture("Resource/coin(-500).png");
@@ -121,6 +125,11 @@ void GameoverScene::Initialize()
 void GameoverScene::Update()
 {
 	FadeManager::GetInstance()->Update();
+#ifdef USE_IMGUI
+	ImGuiManager::GetInstance()->Begin();
+	ImGuiManager::GetInstance()->UpdatePostEffectUI(postProcessEnable_, effectMode_, colorScale);
+#endif
+
 
 	if (backGroundSprite_)
 	{
@@ -287,6 +296,10 @@ void GameoverScene::Update()
 	if (FadeManager::GetInstance()->GetStatus() == FadeManager::Status::kFadeOut &&
 		FadeManager::GetInstance()->IsFadeFinished())
 	{
+#ifdef USE_IMGUI
+		ImGuiManager::GetInstance()->End();
+#endif // USE_IMGUI
+
 		SceneManager::GetInstance()->ChangeScene("TITLE");
 		return;
 	}
@@ -294,17 +307,7 @@ void GameoverScene::Update()
 
 void GameoverScene::Draw()
 {
-	// 描画前処理
-	DirectXCommon::GetInstance()->PreDraw();
-	SrvManager::GetInstance()->PreDraw();
-
-	ID3D12GraphicsCommandList* commandList = DirectXCommon::GetInstance()->GetCommandList();
-
-	
-
-	// 2. 深度バッファをクリアして3Dモデルを描画可能にする
-	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = DirectXCommon::GetInstance()->GetDSVCPUDescriptorHandle(0);
-	commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+	BaseScene::BeginOffscreenDraw();
 
 	// 3. 3Dモデルを描画
 	Object3dCommon::GetInstance()->CommonDrawSettings();
@@ -323,6 +326,8 @@ void GameoverScene::Draw()
 		}
 	}
 
+	BaseScene::EndOffscreenDraw();
+
 	// 1. 背景スプライトを描画
 	SpriteCommon::GetInstance()->CommonDrawSettings();
 	if (backGroundSprite_)
@@ -330,9 +335,13 @@ void GameoverScene::Draw()
 		//backGroundSprite_->Draw(commandList, backGroundHandle_);
 	}
 
-
 	// 4. 最前面にフェードを描画
 	FadeManager::GetInstance()->Draw();
+
+#ifdef USE_IMGUI
+	ImGuiManager::GetInstance()->End();
+	ImGuiManager::GetInstance()->Draw();
+#endif
 
 	// 描画後処理
 	DirectXCommon::GetInstance()->PostDraw();
@@ -340,6 +349,8 @@ void GameoverScene::Draw()
 
 void GameoverScene::Finalize()
 {
+	BaseScene::FinalizePostProcess();
+
 	if (backGroundSprite_)
 	{
 		delete backGroundSprite_;

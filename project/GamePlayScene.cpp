@@ -12,8 +12,6 @@
 #include "Object3d.h"
 #include "Skybox.h"
 #include "Sprite.h"
-#include "RenderTexture.h"
-#include "PostProcess.h"
 #include "CollisionManager.h"
 #include "SceneManager.h"
 #include "ScoreManager.h"
@@ -34,11 +32,7 @@ GamePlayScene::~GamePlayScene()
 void GamePlayScene::Initialize()
 {
 	// オフスクリーンレンダリング
-	renderTexture = new RenderTexture();
-	renderTexture->Create(DirectXCommon::GetInstance(), SrvManager::GetInstance(), 1280, 720, DXGI_FORMAT_R8G8B8A8_UNORM, rtClearColor);
-
-	postProcess = new PostProcess();
-	postProcess->Initialize(DirectXCommon::GetInstance());
+	BaseScene::InitializePostProcess();
 
 	// カメラ
 	camera = new Camera();
@@ -353,17 +347,7 @@ void GamePlayScene::Update()
 			object3dTranslate, object3dRotate, object3dScale,
 			cameraTranslate, cameraRotate,
 			skydomeSwitch,
-			postProcessEnable, effectMode, colorScale,
 			score);
-
-		if (postProcessEnable)
-		{
-			if (Input::GetInstance()->TriggerKey(DIK_1)) { effectMode = 0; }
-			if (Input::GetInstance()->TriggerKey(DIK_2)) { effectMode = 1; }
-			if (Input::GetInstance()->TriggerKey(DIK_3)) { effectMode = 2; }
-			if (Input::GetInstance()->TriggerKey(DIK_4)) { effectMode = 3; }
-			if (Input::GetInstance()->TriggerKey(DIK_5)) { effectMode = 4; }
-		}
 
 		stageManager_->DrawUI();
 		skillManager_->DrawImGui(score);
@@ -657,25 +641,7 @@ void GamePlayScene::Update()
 void GamePlayScene::Draw()
 {
 	// 描画先の変更・クリア
-	renderTexture->ChangeState(DirectXCommon::GetInstance()->GetCommandList(), D3D12_RESOURCE_STATE_RENDER_TARGET);
-
-	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = renderTexture->GetRtvHandle();
-	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = DirectXCommon::GetInstance()->GetDSVCPUDescriptorHandle(0);
-	DirectXCommon::GetInstance()->GetCommandList()->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
-
-	float clearColor[4] = { rtClearColor.x, rtClearColor.y, rtClearColor.z, rtClearColor.w };
-	DirectXCommon::GetInstance()->GetCommandList()->ClearRenderTargetView(rtvHandle, clearColor, 0, nullptr);
-	DirectXCommon::GetInstance()->GetCommandList()->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-
-	D3D12_VIEWPORT viewport{ 0.0f, 0.0f, 1280.0f, 720.0f, 0.0f, 1.0f };
-	D3D12_RECT scissor{ 0, 0, 1280, 720 };
-	DirectXCommon::GetInstance()->GetCommandList()->RSSetViewports(1, &viewport);
-	DirectXCommon::GetInstance()->GetCommandList()->RSSetScissorRects(1, &scissor);
-
-	// SRVヒープの再セット
-	SrvManager::GetInstance()->PreDraw();
-
-	
+	BaseScene::BeginOffscreenDraw();
 
 	// 2. 3Dオブジェクトの描画
 	Object3dCommon::GetInstance()->CommonDrawSettings();
@@ -713,14 +679,7 @@ void GamePlayScene::Draw()
 	}
 
 	//バックバッファへ描画＆ポストプロセス
-	renderTexture->ChangeState(DirectXCommon::GetInstance()->GetCommandList(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-
-	DirectXCommon::GetInstance()->PreDraw();
-
-	if (postProcess)
-	{
-		postProcess->Draw(DirectXCommon::GetInstance()->GetCommandList(), renderTexture, postProcessEnable, effectMode, colorScale);
-	}
+	BaseScene::EndOffscreenDraw();
 
 
 	// 4. スプライトの描画
@@ -855,17 +814,7 @@ void GamePlayScene::Draw()
 
 void GamePlayScene::Finalize()
 {
-	if (postProcess)
-	{
-		delete postProcess;
-		postProcess = nullptr;
-	}
-
-	if (renderTexture)
-	{
-		delete renderTexture;
-		renderTexture = nullptr;
-	}
+	BaseScene::FinalizePostProcess();
 
 	if (sprite)
 	{

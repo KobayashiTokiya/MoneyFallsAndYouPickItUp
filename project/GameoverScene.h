@@ -3,6 +3,7 @@
 #include <vector>
 #include "BaseScene.h"
 #include "Vector.h"
+#include "ImGuiManager.h"
 
 // 前方宣言
 class Sprite;
