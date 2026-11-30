@@ -1,10 +1,11 @@
 #include "Player.h"
+#include "PlayerGroundState.h"
 #include "Input.h"
 #include "ModelManager.h"
 #include "Model.h"
 #include "Object3d.h"
 #include "camera.h"
-
+#include <algorithm>
 
 Player::Player()
 {
@@ -31,6 +32,22 @@ void Player::Initialize(const std::string& modelFilePath)
 
 	//初期スケールを反映
 	object3d_->SetScale(scale_);
+
+	//最初地面にいる状態
+	ChangeState(std::make_unique<PlayerGroundState>());
+}
+
+void Player::ChangeState(std::unique_ptr<IPlayerState>newState)
+{
+	if (currentState_ )
+	{
+		currentState_ ->Exit(this);
+	}
+	currentState_ = std::move(newState);
+	if (currentState_)
+	{
+		currentState_->Enter(this);
+	}
 }
 
 void Player::Update(float timeScale)
@@ -53,23 +70,9 @@ void Player::Update(float timeScale)
 	position_.z += move.z * timeScale;
 
 	// ジャンプ処理
-	if (Input::GetInstance()->PushKey(DIK_SPACE) && !isJumping_)
+	if (currentState_)
 	{
-		velocityY_ = jumpInitialSpeed_;
-		isJumping_ = true;
-	}
-
-	if (isJumping_)
-	{
-		velocityY_ -= gravity_;
-
-		position_.y += velocityY_;
-		if (position_.y <= 0.0f)
-		{
-			position_.y = 0.0f;
-			velocityY_ = 0.0f;
-			isJumping_ = false;
-		}
+		currentState_->Update(this, timeScale);
 	}
 
 	//限界値（最小 0.2倍 〜 最大 5.0倍）を設定して大きくなりすぎ・小さくなりすぎを防ぐ
