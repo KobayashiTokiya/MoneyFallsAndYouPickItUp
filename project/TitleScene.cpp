@@ -1,4 +1,5 @@
 #include "TitleScene.h"
+#include "TitleStartMenuState.h"
 #include "DirectXCommon.h"
 #include "SrvManager.h"
 #include "TextureManager.h"
@@ -169,6 +170,8 @@ void TitleScene::Initialize()
 
 	// 初期位置を「START」の左側にセット
 	selectCoinTranslate = { targetStartPos.x - 3.5f, targetStartPos.y, targetStartPos.z };
+
+	menuState_ = std::make_unique<TitleStartMenuState>();
 }
 
 void TitleScene::Update()
@@ -311,13 +314,9 @@ void TitleScene::Update()
 
 	// 選択中のメニューの位置（スライドアニメーション中も追従するように startTranslate / endTranslate を参照）
 	Vector3 targetCoinPos = { 0.0f, 0.0f, 0.0f };
-	if (currentMenu == MenuType::kStart)
+	if (menuState_)
 	{
-		targetCoinPos = { startTranslate.x + coinOffsetX, startTranslate.y, startTranslate.z };
-	}
-	else if (currentMenu == MenuType::kEnd)
-	{
-		targetCoinPos = { endTranslate.x + coinOffsetX, endTranslate.y, endTranslate.z };
+		targetCoinPos = menuState_->GetTargetCoinPos(this, coinOffsetX);
 	}
 
 	// 補間（Lerp）でぬるっと上下＆左右に移動させる
@@ -342,13 +341,9 @@ void TitleScene::Update()
 	{
 		if (!FadeManager::GetInstance()->IsFading())
 		{
-			if (Input::GetInstance()->TriggerKey(DIK_W) || Input::GetInstance()->TriggerKey(DIK_UP))
+			if (menuState_)
 			{
-				currentMenu = MenuType::kStart;
-			}
-			if (Input::GetInstance()->TriggerKey(DIK_S) || Input::GetInstance()->TriggerKey(DIK_DOWN))
-			{
-				currentMenu = MenuType::kEnd;
+				menuState_->Update(this);
 			}
 
 			// ENTER押下でフェードアウト（暗転）開始
@@ -365,14 +360,9 @@ void TitleScene::Update()
 #ifdef USE_IMGUI
 			ImGuiManager::GetInstance()->End();
 #endif
-			if (currentMenu == MenuType::kStart)
+			if (menuState_)
 			{
-				SceneManager::GetInstance()->ChangeScene("GAMEPLAY");
-				return;
-			}
-			else if (currentMenu == MenuType::kEnd)
-			{
-				PostQuitMessage(0);
+				menuState_->Execute(this);
 				return;
 			}
 		}

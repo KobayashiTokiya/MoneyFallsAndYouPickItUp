@@ -40,9 +40,8 @@ void GameoverScene::Initialize()
 
 	// ★ 2. カメラの生成と位置・注視点の設定
 	camera_ = new Camera();
-	camera_->SetMode(Camera::Mode::Normal);
 	camera_->SetTranslate({ 0.0f, 4.0f, -15.0f }); // 後ろに引く
-	camera_->TargetUpdate({ 0.0f, 3.0f, 0.0f });   // 空中と地面の中間を注視
+	camera_->UpdateWithTarget({ 0.0f, 3.0f, 0.0f });   // 空中と地面の中間を注視
 	Object3dCommon::GetInstance()->SetDefaultCamera(camera_);
 
 	// ★ 3. 3Dモデルのロード・生成・テクスチャ設定
@@ -274,7 +273,7 @@ void GameoverScene::Update()
 			targetPos.y += shakeY;
 		}
 		camera_->SetTranslate(cameraPos);
-		camera_->TargetUpdate(targetPos); // 原点を注視し続ける
+		camera_->UpdateWithTarget(targetPos); // 原点を注視し続ける
 	}
 	if (gameoverModel_)
 	{

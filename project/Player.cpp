@@ -63,7 +63,7 @@ void Player::Update(float timeScale)
 	if (Input::GetInstance()->PushKey(DIK_D)) { move.x += currentSpeed; }
 
 	// BottomUp モードの時だけ Z移動（WSキー）を反転する
-	if (camera_ && camera_->GetMode() == Camera::Mode::BottomUp) { move.z *= -1.0f; }
+	if (camera_ && camera_->IsBottomUp()) { move.z *= -1.0f; }
 
 	position_.x += move.x * timeScale;
 	position_.y += move.y * timeScale;
