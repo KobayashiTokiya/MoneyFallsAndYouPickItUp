@@ -32,15 +32,6 @@ public:
 		kPlaying,
 	};
 
-	enum PostEffectType
-	{
-		None = 0,         // 0: 通常（ポストプロセスなし）
-		Grayscale = 1,    // 1: グレースケール
-		Vignette = 2,     // 2: ヴィネット
-		BoxFilter = 3,    // 3: ボックスフィルタ（ぼかし）
-		GaussianFilter = 4// 4: ガウスフィルタ（ぼかし）
-	};
-
 public:
 	GamePlayScene() = default;
 	~GamePlayScene()override;
@@ -56,8 +47,6 @@ private:
 	Object3d* object3d = nullptr;
 	Skybox* skybox = nullptr;
 	Camera* camera = nullptr;
-	RenderTexture* renderTexture = nullptr;
-	PostProcess* postProcess = nullptr;
 	std::vector<Object3d*> objects3d_;
 	std::unique_ptr<SkillManager> skillManager_;
 	std::unique_ptr<StageManager> stageManager_;
@@ -69,7 +58,6 @@ private:
 	D3D12_GPU_DESCRIPTOR_HANDLE lightningTexHandle{};
 
 	// パラメータ・設定値
-	Vector4 rtClearColor = { 0.1f, 0.2f, 0.5f, 1.0f };
 	Vector2 spritePosition = { 0.0f, 0.0f };
 	float spriteRotation = 0.0f;
 	Vector2 spriteSize = { 640.0f, 360.0f };
@@ -85,11 +73,6 @@ private:
 	Vector3 cameraRotate = { 0.0f, 0.0f, 0.0f };
 
 	bool skydomeSwitch = false;
-
-	//ポストエフェクト
-	bool postProcessEnable = false;         
-	int effectMode = PostEffectType::None;
-	Vector3 colorScale = { 1.0f, 1.0f, 1.0f }; 
 
 	std::unique_ptr<Player> player_;
 	std::vector<std::unique_ptr<Coin>> coins_;

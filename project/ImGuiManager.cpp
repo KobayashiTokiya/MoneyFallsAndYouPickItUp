@@ -98,12 +98,33 @@ void ImGuiManager::Draw()
 	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList);
 }
 
+
+void ImGuiManager::UpdatePostEffectUI(bool& postProcessEnable, int& effectMode, Vector3& colorScale)
+{
+	//ポストエフェクト
+	ImGui::Begin("PostProcess");
+	ImGui::Checkbox("PostProcess ON/OFF", &postProcessEnable);
+
+	// ラジオボタンで effectMode の値を 0 〜 4 で切り替えられるように変更
+	if (postProcessEnable)
+	{
+		ImGui::RadioButton("0: Copy (Normal)", &effectMode, 0);
+		ImGui::RadioButton("1: Grayscale", &effectMode, 1);
+		ImGui::RadioButton("2: Vignette", &effectMode, 2);
+		ImGui::RadioButton("3: Box Filter", &effectMode, 3);
+		ImGui::RadioButton("4: Gaussian Filter", &effectMode, 4);
+
+		// 必要に応じて調整用パラメータを表示
+		ImGui::SliderFloat3("Color Scale (RGB)", &colorScale.x, 0.0f, 1.0f);
+	}
+	ImGui::End();
+};
+
 void ImGuiManager::UpdateUI(
 	Vector2& spritePosition, float& spriteRotate, Vector2& spriteSize, Vector4& spriteColor, bool& spriteSwich,
 	Vector3& object3dTranslate, Vector3& object3dRotate, Vector3& object3dScale,
 	Vector3& cameraTranslate, Vector3& cameraRotate,
-	bool& skydomeSwith, bool& postProcessEnable, int& effectMode, Vector3& colorScale,
-	int score
+	bool& skydomeSwith,int score
 )
 {
 	// ===============================
@@ -135,22 +156,6 @@ void ImGuiManager::UpdateUI(
 	//スカイドーム
 	ImGui::Text("Skydome");
 	ImGui::Checkbox("Skydome Switch", &skydomeSwith);
-	//ポストエフェクト
-	ImGui::Text("PostProcess");
-	ImGui::Checkbox("PostProcess ON/OFF", &postProcessEnable);
-
-	// ラジオボタンで effectMode の値を 0 〜 4 で切り替えられるように変更
-	if (postProcessEnable)
-	{
-		ImGui::RadioButton("0: Copy (Normal)", &effectMode, 0);
-		ImGui::RadioButton("1: Grayscale", &effectMode, 1);
-		ImGui::RadioButton("2: Vignette", &effectMode, 2);
-		ImGui::RadioButton("3: Box Filter", &effectMode, 3);
-		ImGui::RadioButton("4: Gaussian Filter", &effectMode, 4);
-
-		// 必要に応じて調整用パラメータを表示
-		ImGui::SliderFloat3("Color Scale (RGB)", &colorScale.x, 0.0f, 1.0f);
-	}
 
 	ImGui::Text("Score: %d", score);
 
