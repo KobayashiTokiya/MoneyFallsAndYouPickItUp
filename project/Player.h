@@ -2,6 +2,7 @@
 #include <string>
 #include <memory>
 #include "Vector.h"
+#include "IPlayerState.h"
 
 class Object3d;
 class Camera;
@@ -19,7 +20,12 @@ public:
 	//プレイヤーをカウントダウンの時に表示するためのもの
 	void CountDownUpdate();
 
+	//状態切り替え用関数
+	void ChangeState(std::unique_ptr<IPlayerState> newState);
+
+	//ポジションのGetSet
 	const Vector3& GetPosition() const { return position_; }
+	void SetPosition(const Vector3& pos) { position_ = pos; }
 
 	void SaveCurrentScale() { savedScale_ = targetScale_; }
 
@@ -51,16 +57,13 @@ private:
 	Vector3 savedScale_{ 1.0f, 1.0f, 1.0f }; // ★ 一時保存用の変数
 	float speed_;
 	float baseRadius_ = 1.2f;
-	
 	float lerpSpeed_ = 0.1f; // ★ 変化のスピード（0.05f〜0.2f 程度で調整）
-	float velocityY_ = 0.0f;
-	const float jumpInitialSpeed_ = 0.5f;
-	const float gravity_ = 0.02f;
-	bool isJumping_ = false;
+	
+	//プレイヤーの状態
+	std::unique_ptr<IPlayerState>currentState_ = nullptr;
 
 	std::unique_ptr<Object3d> object3d_ = nullptr;
 	Camera* camera_ = nullptr;
-
 	//速度倍率（通常は 1.0f）
 	float speedMultiplier_ = 1.0f;
 };
