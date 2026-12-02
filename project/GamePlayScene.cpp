@@ -17,12 +17,12 @@
 #include "SceneManager.h"
 #include "ScoreManager.h"
 #include "FadeManager.h"
+#include "CoinFactory.h"
 
 #ifdef USE_IMGUI
 #include "ImGuiManager.h"
 #endif
 
-#include "Coins.h"
 #include <cmath>
 #include <cstdlib>
 #include <ctime>
@@ -89,9 +89,7 @@ void GamePlayScene::Initialize()
 
 	// コインの生成と初期化
 	std::srand(static_cast<unsigned int>(std::time(nullptr)));
-	auto coin = std::make_unique<Coin100>();
-	coin->Initialize("Coin.obj", { 0.0f, 100.0f, 0.0f },{ 1.0f, 1.0f, 1.0f });
-	coins_.push_back(std::move(coin));
+	coins_.push_back(CoinFactory::CreateCoin(CoinFactory::Type::kCoin100, { 0.0f,100.0f,0.0f }));
 
 	// オブジェクトにモデルをセットする
 	object3d->SetModel("plane.obj");
@@ -371,10 +369,7 @@ void GamePlayScene::Update()
 				// 高さ（Y）を少しづつズラして階段状に落とす
 				float spawnY = pPos.y + 20.0f + static_cast<float>(i * 3);
 
-				auto newCoin = std::make_unique<Coin500>();
-				newCoin->Initialize("Coin.obj", { pPos.x + offsetX, spawnY, pPos.z + offsetZ }, { 1.0f, 1.0f, 1.0f });
-				newCoin->Update();
-				coins_.push_back(std::move(newCoin));
+				coins_.push_back(CoinFactory::CreateCoin(CoinFactory::Type::kCoin100, { pPos.x+offsetX,spawnY,pPos.z+offsetZ}));
 			}
 		}
 
@@ -543,37 +538,15 @@ void GamePlayScene::Update()
 		const size_t kMaxCoins = 10;
 
 		// 3. コインが消えたら（＝リストが空になったら）同じ場所で再生成
-		while (coins_.size() < kMaxCoins)
+		while (coins_.size()<kMaxCoins)
 		{
-			std::unique_ptr<Coin> newCoin = nullptr;
-			int randomVal = rand() % 100;
-
-			if (randomVal < 15)
-			{
-				newCoin = std::make_unique<Coin500>();
-			}
-			else if (randomVal < 45)
-			{
-				newCoin = std::make_unique<Coin100>();
-			}
-			else if (randomVal < 80)
-			{
-				newCoin = std::make_unique<Coin10>();
-			}
-			else
-			{
-				newCoin = std::make_unique<CoinMinus500>();
-			}
-
 			float spawnX = static_cast<float>(rand() % 21 - 10);
-			float spawnZ = static_cast<float>(rand() % 21 - 10);
-			Vector3 spawnPos = { spawnX ,100.0f,spawnZ };
+			float spawnZ= static_cast<float>(rand() % 21 - 10);
+			Vector3 spawnPos = { spawnX, 100.0f, spawnZ };
 
-			// 生成・初期化
-			newCoin->Initialize("Coin.obj", spawnPos, { 1.0f, 1.0f, 1.0f });
-			newCoin->Update();
-			coins_.push_back(std::move(newCoin));
+			coins_.push_back(CoinFactory::CreateRandomCoin(spawnPos));
 		}
+
 
 		for (auto* obj : objects3d_) { obj->Update(); }
 
