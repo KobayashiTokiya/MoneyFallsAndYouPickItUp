@@ -50,30 +50,35 @@ void Player::ChangeState(std::unique_ptr<IPlayerState>newState)
 	}
 }
 
-void Player::Update(float timeScale)
+void Player::Move(const Vector3& direction, float timeScale)
 {
-	Vector3 move = { 0.0f, 0.0f, 0.0f };
-
-	//speedMultiplier_ を掛けて移動速度を計算
 	float currentSpeed = speed_ * speedMultiplier_;
+	Vector3 move = {
+		direction.x * currentSpeed,
+		direction.y * currentSpeed,
+		direction.z * currentSpeed
+	};
 
-	if (Input::GetInstance()->PushKey(DIK_W)) { move.z += currentSpeed; }
-	if (Input::GetInstance()->PushKey(DIK_A)) { move.x -= currentSpeed; }
-	if (Input::GetInstance()->PushKey(DIK_S)) { move.z -= currentSpeed; }
-	if (Input::GetInstance()->PushKey(DIK_D)) { move.x += currentSpeed; }
-
-	// BottomUp モードの時だけ Z移動（WSキー）を反転する
-	if (camera_ && camera_->IsBottomUp()) { move.z *= -1.0f; }
+	// BottomUp モードの時だけ Z移動（前後）を反転する
+	if (camera_ && camera_->IsBottomUp())
+	{
+		move.z *= -1.0f;
+	}
 
 	position_.x += move.x * timeScale;
 	position_.y += move.y * timeScale;
 	position_.z += move.z * timeScale;
+}
 
+void Player::Update(float timeScale)
+{
 	// ジャンプ処理
 	if (currentState_)
 	{
 		currentState_->Update(this, timeScale);
 	}
+
+	isJumpRequested_ = false;
 
 	//限界値（最小 0.2倍 〜 最大 5.0倍）を設定して大きくなりすぎ・小さくなりすぎを防ぐ
 	const float kMinScale = 0.2f;

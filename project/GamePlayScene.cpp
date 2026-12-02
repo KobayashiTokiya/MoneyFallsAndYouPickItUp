@@ -89,7 +89,8 @@ void GamePlayScene::Initialize()
 
 	// コインの生成と初期化
 	std::srand(static_cast<unsigned int>(std::time(nullptr)));
-	coins_.push_back(CoinFactory::CreateCoin(CoinFactory::Type::kCoin100, { 0.0f,100.0f,0.0f }));
+	coinPool_.Initialize(10);
+	coinPool_.SpawnCoin(CoinFactory::Type::kCoin100, { 0.0f,100.0f,0.0f });
 
 	// オブジェクトにモデルをセットする
 	object3d->SetModel("plane.obj");
@@ -100,6 +101,13 @@ void GamePlayScene::Initialize()
 	skillManager_ = std::make_unique<SkillManager>();
 	skillManager_->Initialize();
 
+	// オブザーバーの生成と登録
+	scoreObserver_ = std::make_unique<ScoreObserver>(score);
+	particleObserver_ = std::make_unique<ParticleObserver>();
+	coinNotifier_.AddObserver(scoreObserver_.get());
+	coinNotifier_.AddObserver(particleObserver_.get());
+
+	//ステージマネージャーの生成と初期化
 	stageManager_ = std::make_unique<StageManager>();
 	stageManager_->Initialize();
 
@@ -329,7 +337,7 @@ void GamePlayScene::Update()
 		skybox->Update(camera);
 		object3d->Update();
 		for (auto* obj : objects3d_) { obj->Update(); } // ★追加：マップモデルの計算
-		for (auto& coin : coins_) { coin->Update(); }   // ★追加：コインの静止表示の計算
+		coinPool_.UpdateAll(0.0f);
 
 		if (reticleSprite_) reticleSprite_->Update();
 		if (cameraUISprite_) cameraUISprite_->Update();
@@ -369,7 +377,7 @@ void GamePlayScene::Update()
 				// 高さ（Y）を少しづつズラして階段状に落とす
 				float spawnY = pPos.y + 20.0f + static_cast<float>(i * 3);
 
-				coins_.push_back(CoinFactory::CreateCoin(CoinFactory::Type::kCoin100, { pPos.x+offsetX,spawnY,pPos.z+offsetZ}));
+				coinPool_.SpawnCoin(CoinFactory::Type::kCoin500, { pPos.x + offsetX, spawnY, pPos.z + offsetZ });
 			}
 		}
 
@@ -379,6 +387,16 @@ void GamePlayScene::Update()
 		// プレイヤーの更新
 		if (player_)
 		{
+			// 1. 入力からコマンドリストを取得
+			auto commands = inputHandler_.HandleInput();
+
+			// 2. 取得したコマンドをプレイヤーに順番に実行させる
+			for (auto& command : commands)
+			{
+				command->Execute(player_.get(), timeScale);
+			}
+
+			// 3. プレイヤーの状態・座標・行列の更新
 			player_->Update(timeScale);
 		}
 
@@ -444,7 +462,7 @@ void GamePlayScene::Update()
 		float coinScaleMult = skillManager_->IsSmallCoinActive() ? 0.5f : 1.0f;
 
 		// 1. コインの更新（スロー倍率適用） ＆ 当たり判定
-		for (auto& coin : coins_)
+		for (auto& coin : coinPool_.GetAllCoins())
 		{
 			if (coin && !coin->IsDead())
 			{
@@ -487,22 +505,16 @@ void GamePlayScene::Update()
 					Vector3 bounceDir{};
 					Vector3 pushedPos{};
 
-					//カップの内側にいて底（bottomY）まで到達・突き抜けた場合は確定で回収！
+					// カップの内側にいて底（bottomY）まで到達・突き抜けた場合
 					if (distXZ < innerRadius && cPos.y <= bottomY + 0.8f && cPos.y >= bottomY - 1.5f)
 					{
-						int gainScore = coin->GetScore() * skillManager_->GetScoreMultiplier();
-						score += gainScore;
-						// ★ カップの口元の高さからキラキラ発生
-						ParticleManager::GetInstance()->EmitCoinGet({ cPos.x, pPos.y + cupHeight, cPos.z }, coin->GetScore());
+						coinNotifier_.NotifyCoinCollected({ cPos.x, pPos.y + cupHeight, cPos.z }, coin->GetScore(), skillManager_->GetScoreMultiplier());
 						coin->OnCollect();
 					}
 					// 通常の着地判定
 					else if (CollisionManager::CheckCupBottom(pPos, cPos, cupHeight, innerRadius))
 					{
-						int gainScore = coin->GetScore() * skillManager_->GetScoreMultiplier();
-						score += gainScore;
-						// ★ カップの口元の高さからキラキラ発生
-						ParticleManager::GetInstance()->EmitCoinGet({ cPos.x, pPos.y + cupHeight, cPos.z }, coin->GetScore());
+						coinNotifier_.NotifyCoinCollected({ cPos.x, pPos.y + cupHeight, cPos.z }, coin->GetScore(), skillManager_->GetScoreMultiplier());
 						coin->OnCollect();
 					}
 					// フチ弾き判定
@@ -510,8 +522,7 @@ void GamePlayScene::Update()
 					{
 						coin->SetPosition(pushedPos);
 						coin->OnBounce(bounceDir);
-						// ★ 接触したフチの位置から弾く方向へ火花発生
-						ParticleManager::GetInstance()->EmitCoinBounce(pushedPos, bounceDir);
+						coinNotifier_.NotifyCoinBounced(pushedPos, bounceDir);
 					}
 				}
 				else
@@ -520,31 +531,14 @@ void GamePlayScene::Update()
 				}
 			}
 		}
-		
-
-		// 2. 画面外（地下 -10.0f）に落ちた、またはプレイヤーに触れて IsDead() が true になったコインを削除
-		coins_.erase(
-			std::remove_if(
-				coins_.begin(),
-				coins_.end(),
-				[](const std::unique_ptr<Coin>& coin)
-				{
-					return coin->IsDead();
-				}
-			),
-			coins_.end()
-		);
-
 		const size_t kMaxCoins = 10;
 
 		// 3. コインが消えたら（＝リストが空になったら）同じ場所で再生成
-		while (coins_.size()<kMaxCoins)
+		while (coinPool_.GetActiveCount() < kMaxCoins)
 		{
 			float spawnX = static_cast<float>(rand() % 21 - 10);
-			float spawnZ= static_cast<float>(rand() % 21 - 10);
-			Vector3 spawnPos = { spawnX, 100.0f, spawnZ };
-
-			coins_.push_back(CoinFactory::CreateRandomCoin(spawnPos));
+			float spawnZ = static_cast<float>(rand() % 21 - 10);
+			coinPool_.SpawnRandomCoin({ spawnX, 100.0f, spawnZ });
 		}
 
 
@@ -613,10 +607,7 @@ void GamePlayScene::Draw()
 	}
 
 	//Coin
-	for (auto& coin : coins_)
-	{
-		coin->Draw();
-	}
+	coinPool_.DrawAll();
 
 	// パーティクル描画
 	ParticleManager::GetInstance()->Draw(
@@ -850,5 +841,4 @@ void GamePlayScene::Finalize()
 
 	// プレイヤーやコインのスマートポインタも明示的にクリア
 	player_.reset();
-	coins_.clear();
 }

@@ -165,6 +165,7 @@
     <ClCompile Include="Clear.cpp" />
     <ClCompile Include="Coin.cpp" />
     <ClCompile Include="CoinFactory.cpp" />
+    <ClCompile Include="CoinPool.cpp" />
     <ClCompile Include="CoinRainSkill.cpp" />
     <ClCompile Include="Collision.cpp" />
     <ClCompile Include="CollisionManager.cpp" />
@@ -193,6 +194,7 @@
     <ClCompile Include="ParticleManager.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayerGroundState.cpp" />
+    <ClCompile Include="PlayerInputHandler.cpp" />
     <ClCompile Include="PlayerJumpState.cpp" />
     <ClCompile Include="PostProcess.cpp" />
     <ClCompile Include="RenderTexture.cpp" />
@@ -313,7 +315,10 @@
     <ClInclude Include="CameraTopDownState.h" />
     <ClInclude Include="Clear.h" />
     <ClInclude Include="Coin.h" />
+    <ClInclude Include="CoinEventNotifier.h" />
     <ClInclude Include="CoinFactory.h" />
+    <ClInclude Include="CoinObservers.h" />
+    <ClInclude Include="CoinPool.h" />
     <ClInclude Include="CoinRainSkill.h" />
     <ClInclude Include="Coins.h" />
     <ClInclude Include="Collision.h" />
@@ -334,6 +339,8 @@
     <ClInclude Include="Game.h" />
     <ClInclude Include="GamePlayScene.h" />
     <ClInclude Include="ICameraState.h" />
+    <ClInclude Include="ICoinObserver.h" />
+    <ClInclude Include="ICommand.h" />
     <ClInclude Include="ImGuiManager.h" />
     <ClInclude Include="Input.h" />
     <ClInclude Include="IPlayerState.h" />
@@ -348,7 +355,9 @@
     <ClInclude Include="Object3dCommon.h" />
     <ClInclude Include="ParticleManager.h" />
     <ClInclude Include="Player.h" />
+    <ClInclude Include="PlayerCommands.h" />
     <ClInclude Include="PlayerGroundState.h" />
+    <ClInclude Include="PlayerInputHandler.h" />
     <ClInclude Include="PlayerJumpState.h" />
     <ClInclude Include="PostProcess.h" />
     <ClInclude Include="RenderTexture.h" />

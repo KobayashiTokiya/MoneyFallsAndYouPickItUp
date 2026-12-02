@@ -50,6 +50,17 @@ public:
 	//移動速度の倍率をセットする
 	void SetSpeedMultiplier(float mult) { speedMultiplier_ = mult; }
 	float GetSpeedMultiplier() const { return speedMultiplier_; }
+
+	//行動メソッド
+	void Move(const Vector3& direction, float timeScale);
+	void RequestJump() { isJumpRequested_ = true; }
+	bool ConsumeJumpRequest()
+	{
+		bool req = isJumpRequested_;
+		isJumpRequested_ = false;
+		return req;
+	}
+
 private:
 	Vector3 position_;
 	Vector3 scale_{ 1.0f, 1.5f, 1.0f }; // ★ 大きさ（デフォルト1.0）
@@ -66,5 +77,8 @@ private:
 	Camera* camera_ = nullptr;
 	//速度倍率（通常は 1.0f）
 	float speedMultiplier_ = 1.0f;
+
+	//ジャンプ要求フラグ
+	bool isJumpRequested_ = false;
 };
 
