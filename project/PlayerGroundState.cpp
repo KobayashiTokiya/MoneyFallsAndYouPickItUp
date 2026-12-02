@@ -1,7 +1,6 @@
 #include "PlayerGroundState.h"
 #include "PlayerJumpState.h"
 #include "Player.h"
-#include "Input.h"
 
 void PlayerGroundState::Enter(Player* player)
 {
@@ -12,7 +11,8 @@ void PlayerGroundState::Enter(Player* player)
 
 void PlayerGroundState::Update(Player* player, float timeScale)
 {
-	if (Input::GetInstance()->PushKey(DIK_SPACE))
+	// キーコードではなく「ジャンプコマンドが実行されたか」で遷移する
+	if (player->ConsumeJumpRequest())
 	{
 		player->ChangeState(std::make_unique<PlayerJumpState>());
 	}

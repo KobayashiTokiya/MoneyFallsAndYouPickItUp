@@ -14,10 +14,12 @@ void Coin::Initialize(const std::string& modelFilePath, const Vector3& position,
 
 	// 初期速度（真下にゆっくり落ちる）
 	velocity_ = { 0.0f, randomY, 0.0f };
-
-	object3d_ = std::make_unique<Object3d>();
-	object3d_->Initialize();
-	object3d_->SetModel(modelFilePath);
+	if (!object3d_)
+	{
+		object3d_ = std::make_unique<Object3d>();
+		object3d_->Initialize();
+		object3d_->SetModel(modelFilePath);
+	}
 
 	// デフォルトのテクスチャを割り当て
 	uint32_t uvCheckerTexIndex = TextureManager::GetInstance()->GetSrvIndex("Resource/uvChecker.png");
@@ -29,12 +31,15 @@ void Coin::Initialize(const std::string& modelFilePath, const Vector3& position,
 	object3d_->SetScale(scale_);
 
 	//影用オブジェクト
-	shadowObject3d_ = std::make_unique<Object3d>();
-	shadowObject3d_->Initialize();
-	shadowObject3d_->SetModel("plane.obj");
+	if (!shadowObject3d_)
+	{
+		shadowObject3d_ = std::make_unique<Object3d>();
+		shadowObject3d_->Initialize();
+		shadowObject3d_->SetModel("plane.obj");
 
-	uint32_t shadowTexIndex = TextureManager::GetInstance()->GetSrvIndex("Resource/CoinShadow.png");
-	shadowObject3d_->SetTextureIndex(shadowTexIndex);
+		uint32_t shadowTexIndex = TextureManager::GetInstance()->GetSrvIndex("Resource/CoinShadow.png");
+		shadowObject3d_->SetTextureIndex(shadowTexIndex);
+	}
 
 	// ランダムな回転速度を設定 (X, Y, Z軸それぞれに違う回転を与える)
 	float rx = (static_cast<float>(rand() % 100) / 100.0f - 0.5f) * 0.1f;
@@ -46,6 +51,8 @@ void Coin::Initialize(const std::string& modelFilePath, const Vector3& position,
 
 void Coin::Update(float timeScale)
 {
+	if (isDead_)return;
+
 	// 1. 重力を加算（timeScale を掛けてスローに対応）
 	velocity_.y -= 0.001f * timeScale;
 

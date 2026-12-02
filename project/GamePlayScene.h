@@ -11,7 +11,11 @@
 #include "BaseScene.h"
 #include "LevelLoader.h"
 #include "Player.h"
+#include "PlayerInputHandler.h"
 #include "Coin.h"
+#include "CoinPool.h"
+#include "CoinEventNotifier.h"
+#include "CoinObservers.h"
 #include "SkillManager.h"
 #include "StageManager.h"
 
@@ -75,7 +79,9 @@ private:
 	bool skydomeSwitch = false;
 
 	std::unique_ptr<Player> player_;
-	std::vector<std::unique_ptr<Coin>> coins_;
+	PlayerInputHandler inputHandler_;//プレイヤーの操作
+
+	CoinPool coinPool_;
 
 	// コイン生成用タイマー
 	int coinSpawnTimer_ = 0;             
@@ -89,6 +95,10 @@ private:
 	static const int kMaxScoreDigits = 6;
 	Sprite* scoreSprites_[kMaxScoreDigits] = {};
 	D3D12_GPU_DESCRIPTOR_HANDLE numberTexHandles_[10]={};
+	//スコアの増減を通知するオブザーバー
+	CoinEventNotifier coinNotifier_;
+	std::unique_ptr<ScoreObserver> scoreObserver_;
+	std::unique_ptr<ParticleObserver> particleObserver_;
 
 	//マイナス記号用のメンバを追加
 	Sprite* minusSprite_ = nullptr;
