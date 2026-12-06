@@ -555,12 +555,12 @@ void GamePlayScene::Update()
 		}
 
 
+		
+#ifdef USE_IMGUI
 		if (Input::GetInstance()->PushKey(DIK_RETURN))
 		{
 			SceneManager::GetInstance()->ChangeScene("CLEAR");
 		}
-#ifdef USE_IMGUI
-		
 #endif // USE_IMGUI
 
 		

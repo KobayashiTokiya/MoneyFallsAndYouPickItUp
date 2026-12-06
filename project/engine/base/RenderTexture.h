@@ -3,7 +3,7 @@
 #include <wrl.h>
 #include <cstdint>
 
-#include "Engine/math/Vector.h"
+#include "engine/math/Vector.h"
 
 // 依存クラスの前方宣言
 class DirectXCommon;
