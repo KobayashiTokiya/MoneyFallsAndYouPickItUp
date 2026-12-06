@@ -28,6 +28,7 @@ void TitleScene::Initialize()
 	TextureManager::GetInstance()->LoadTexture("Resource/white.png");
 	TextureManager::GetInstance()->LoadTexture("Resource/titleBackground.png");
 	TextureManager::GetInstance()->LoadTexture("Resource/UI/title.png");
+	TextureManager::GetInstance()->LoadTexture("Resource/gray.png");
 
 	TextureManager::GetInstance()->LoadTexture("Resource/Coin(500).png");
 	TextureManager::GetInstance()->LoadTexture("Resource/Coin(100).png");
@@ -61,7 +62,7 @@ void TitleScene::Initialize()
 	// スカイボックス
 	SkyboxCommon::GetInstance()->SetDefaultCamera(camera);
 
-	std::string skyboxDDSPath = "Resource/titleBackground.png";
+	std::string skyboxDDSPath = "Resource/white.dds";
 	TextureManager::GetInstance()->LoadTexture(skyboxDDSPath);
 	D3D12_GPU_DESCRIPTOR_HANDLE skyboxSRVHandleGPU = TextureManager::GetInstance()->GetSrvHandleGPU(skyboxDDSPath);
 
@@ -85,18 +86,18 @@ void TitleScene::Initialize()
 		titleObjects[i]->SetTextureIndex(titleTexIndex);
 	}
 
-	uint32_t whiteTexIndex = TextureManager::GetInstance()->GetSrvIndex("Resource/white.png");
+	uint32_t grayTexIndex = TextureManager::GetInstance()->GetSrvIndex("Resource/gray.png");
 	startObj = new Object3d();
 	startObj->Initialize();
 	startObj->SetModel("start.obj");
-	startObj->SetTextureIndex(whiteTexIndex);
+	startObj->SetTextureIndex(grayTexIndex);
 	startTranslate = targetStartPos;
 	startTranslate.x = startOffscreenX;
 
 	endObj = new Object3d();
 	endObj->Initialize();
 	endObj->SetModel("end.obj");
-	endObj->SetTextureIndex(whiteTexIndex);
+	endObj->SetTextureIndex(grayTexIndex);
 	endTranslate = targetEndPos;
 	endTranslate.x = endOffscreenX;
 
