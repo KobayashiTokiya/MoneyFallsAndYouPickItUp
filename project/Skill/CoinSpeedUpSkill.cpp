@@ -1,6 +1,7 @@
-#include "CoinRainSkill.h"
+#include "CoinSpeedUpSkill.h"
+#include "Player.h"
 
-bool CoinRainSkill::Execute(Player* player, int& currentScore)
+bool CoinSpeedUpSkill::Execute(Player* player, int& currentScore)
 {
 	if (!CanUse(currentScore) || isActive_)
 	{
@@ -8,13 +9,13 @@ bool CoinRainSkill::Execute(Player* player, int& currentScore)
 	}
 
 	currentScore -= GetCost();
-	isTriggered_ = true;
+	durationTimer_ = kDuration_;
 	isActive_ = true;
-	durationTimer_ = 0.5f; // 発動判定用の短いタイマー
+
 	return true;
 }
 
-void CoinRainSkill::Update(float deltaTime, Player* player)
+void CoinSpeedUpSkill::Update(float deltaTime, Player* player)
 {
 	if (!isActive_) return;
 

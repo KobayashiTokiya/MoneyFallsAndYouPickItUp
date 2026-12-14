@@ -201,7 +201,7 @@
     <ClCompile Include="Skill\BigCupSkill.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Skill\CoinRainSkill.cpp">
+    <ClCompile Include="Skill\GoldRushSkill.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Skill\MagnetSkill.cpp">
@@ -216,7 +216,7 @@
     <ClCompile Include="Skill\SmallCoinSkill.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Skill\SpeedUpSkill.cpp">
+    <ClCompile Include="Skill\CoinSpeedUpSkill.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -428,7 +428,7 @@
     <ClInclude Include="Skill\BigCupSkill.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Skill\CoinRainSkill.h">
+    <ClInclude Include="Skill\GoldRushSkill.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Skill\ISkill.h">
@@ -446,7 +446,7 @@
     <ClInclude Include="Skill\SmallCoinSkill.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Skill\SpeedUpSkill.h">
+    <ClInclude Include="Skill\CoinSpeedUpSkill.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

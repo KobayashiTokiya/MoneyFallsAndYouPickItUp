@@ -3,13 +3,13 @@
 
 class Player;
 
-class CoinRainSkill : public ISkill
+class GoldRushSkill : public ISkill
 {
 public:
-	CoinRainSkill() = default;
-	~CoinRainSkill() override = default;
+	GoldRushSkill() = default;
+	~GoldRushSkill() override = default;
 
-	std::string GetName() const override { return "COIN RAIN"; }
+	std::string GetName() const override { return "GOLD RUSH"; }
 	int GetCost() const override { return 250; } // スコア250消費
 
 	bool Execute(Player* player, int& currentScore) override;

@@ -33,3 +33,16 @@ public:
 		}
 	}
 };
+
+// ダッシュコマンド（押している間ダッシュ状態にする）
+class DashCommand : public ICommand
+{
+public:
+	void Execute(Player* player, float timeScale) override
+	{
+		if (player)
+		{
+			player->SetDashing(true);
+		}
+	}
+};

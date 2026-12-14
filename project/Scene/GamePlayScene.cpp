@@ -64,6 +64,7 @@ void GamePlayScene::Initialize()
 	TextureManager::GetInstance()->LoadTexture("Resource/UI/skillUI.png");
 	TextureManager::GetInstance()->LoadTexture("Resource/UI/skillCost.png");
 	TextureManager::GetInstance()->LoadTexture("Resource/UI/enter(clear).png");
+	TextureManager::GetInstance()->LoadTexture("Resource/UI/playerControlUI.png");
 
 	uint32_t uvCheckerTexIndex = TextureManager::GetInstance()->GetSrvIndex("Resource/uvChecker.png");
 	uint32_t whiteTexIndex = TextureManager::GetInstance()->GetSrvIndex("Resource/white.png");
@@ -136,6 +137,11 @@ void GamePlayScene::Initialize()
 	cameraUISprite_->Initialize(SpriteCommon::GetInstance(),"Resource/UI/CameraUI.png");
 	cameraUISprite_->SetSize({ 256.0f, 64.0f });
 	cameraUISprite_->SetPosition({ 20.0f, 30.0f });
+
+	playerControlUISprite_ = new Sprite();
+	playerControlUISprite_->Initialize(SpriteCommon::GetInstance(), "Resource/UI/playerControlUI.png");
+	playerControlUISprite_->SetSize({ 320.0f, 160.0f});
+	playerControlUISprite_->SetPosition({ 20.0f, 540.0f });
 
 	skillMenuSprite_ = new Sprite();
 	skillMenuSprite_->Initialize(SpriteCommon::GetInstance(), "Resource/UI/SkillMenu.png");
@@ -341,6 +347,7 @@ void GamePlayScene::Update()
 
 		if (reticleSprite_) reticleSprite_->Update();
 		if (cameraUISprite_) cameraUISprite_->Update();
+		if(playerControlUISprite_) playerControlUISprite_->Update();
 		// ★ カウントダウン中はプレイヤー・コイン・タイマーの更新を行わずに処理を抜ける
 		return;
 	}
@@ -364,21 +371,10 @@ void GamePlayScene::Update()
 		float deltaTime = 1.0f / 60.0f;
 		skillManager_->Update(deltaTime, player_.get(), score);
 
-		// コインの雨が発動したらプレイヤーの頭上にコイン5個を生成
-		if (skillManager_->PopCoinRainTrigger() && player_)
+		// ゴールドラッシュが発動したら、落ちているプラスコインをすべて500円に変換
+		if (skillManager_->PopGoldRushTrigger())
 		{
-			Vector3 pPos = player_->GetPosition();
-
-			for (int i = 0; i < 5; ++i)
-			{
-				// プレイヤーの周囲（X, Z）に少しバラけさせる
-				float offsetX = static_cast<float>(rand() % 7 - 3) * 0.8f; // -2.4 〜 +2.4
-				float offsetZ = static_cast<float>(rand() % 7 - 3) * 0.8f;
-				// 高さ（Y）を少しづつズラして階段状に落とす
-				float spawnY = pPos.y + 20.0f + static_cast<float>(i * 3);
-
-				coinPool_.SpawnCoin(CoinFactory::Type::kCoin500, { pPos.x + offsetX, spawnY, pPos.z + offsetZ });
-			}
+			coinPool_.ConvertPlusCoinsTo500();
 		}
 
 		// 2. スロー倍率を取得
@@ -449,7 +445,7 @@ void GamePlayScene::Update()
 		{
 			skillCostUISprite_->Update();
 		}
-
+		if (playerControlUISprite_) playerControlUISprite_->Update();
 		ParticleManager::GetInstance()->Update(camera);
 
 		//カメラモード切替
@@ -460,6 +456,9 @@ void GamePlayScene::Update()
 
 		// 6キーの時、スキル発動中なら0.5倍（半分）、通常時は1.0倍
 		float coinScaleMult = skillManager_->IsSmallCoinActive() ? 0.5f : 1.0f;
+
+		// コイン専用のタイムスケール（スロー倍率 × コイン落下速度アップ倍率）
+		float coinTimeScale = timeScale * skillManager_->GetCoinSpeedMultiplier();
 
 		// 1. コインの更新（スロー倍率適用） ＆ 当たり判定
 		for (auto& coin : coinPool_.GetAllCoins())
@@ -497,7 +496,7 @@ void GamePlayScene::Update()
 					}
 
 					// 移動更新
-					coin->Update(timeScale);
+					coin->Update(coinTimeScale);
 
 					// 更新後の最新位置を取得
 					cPos = coin->GetPosition();
@@ -527,7 +526,7 @@ void GamePlayScene::Update()
 				}
 				else
 				{
-					coin->Update(timeScale);
+					coin->Update(coinTimeScale);
 				}
 			}
 		}
@@ -663,7 +662,11 @@ void GamePlayScene::Draw()
 	{
 		skillCostUISprite_->Draw(DirectXCommon::GetInstance()->GetCommandList(), skillCostUIHandle_);
 	}
-
+	if (playerControlUISprite_)
+	{
+		D3D12_GPU_DESCRIPTOR_HANDLE playerControlUITexHandle = TextureManager::GetInstance()->GetSrvHandleGPU("Resource/UI/playerControlUI.png");
+		playerControlUISprite_->Draw(DirectXCommon::GetInstance()->GetCommandList(), playerControlUITexHandle);
+	}
 	auto commandList = DirectXCommon::GetInstance()->GetCommandList();
 	// -------------------------------------------------------------
 	// スコアの描画（6桁表示）
@@ -779,6 +782,12 @@ void GamePlayScene::Finalize()
 	{
 		delete countdownOverlaySprite_;
 		countdownOverlaySprite_ = nullptr;
+	}
+
+	if (playerControlUISprite_)
+	{
+		delete playerControlUISprite_;
+		playerControlUISprite_ = nullptr;
 	}
 
 	for (int i = 0; i < kMaxScoreDigits; ++i)

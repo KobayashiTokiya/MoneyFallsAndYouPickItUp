@@ -11,8 +11,8 @@
 #include "BigCupSkill.h"
 #include "MagnetSkill.h"
 #include "ScoreBoostSkill.h"
-#include "SpeedUpSkill.h"
-#include "CoinRainSkill.h"
+#include "CoinSpeedUpSkill.h"
+#include "GoldRushSkill.h"
 #include "SmallCoinSkill.h"
 
 void SkillManager::Initialize()
@@ -21,8 +21,8 @@ void SkillManager::Initialize()
 	skills_.push_back(std::make_unique<BigCupSkill>());     // [1] 巨大化
 	skills_.push_back(std::make_unique<MagnetSkill>());     // [2] 磁石吸引
 	skills_.push_back(std::make_unique<ScoreBoostSkill>()); // [3] スコア2倍
-	skills_.push_back(std::make_unique<SpeedUpSkill>());    // [4] 移動速度アップ
-	skills_.push_back(std::make_unique<CoinRainSkill>());   // [5] コインの雨
+	skills_.push_back(std::make_unique<CoinSpeedUpSkill>());// [4] 移動速度アップ
+	skills_.push_back(std::make_unique<GoldRushSkill>());   // [5] コインの雨
 	skills_.push_back(std::make_unique<SmallCoinSkill>());  // [6] コイン小型化
 }
 
@@ -68,6 +68,34 @@ void SkillManager::ApplyMagnetEffect(Player* player, Coin* coin)
 	}
 }
 
+// CoinSpeedUpSkill の発動状態をチェックして倍率を返す
+float SkillManager::GetCoinSpeedMultiplier() const
+{
+	for (const auto& skill : skills_)
+	{
+		auto speedUp = dynamic_cast<const CoinSpeedUpSkill*>(skill.get());
+		if (speedUp && speedUp->IsActive())
+		{
+			return speedUp->GetSpeedMultiplier(); // 1.8f
+		}
+	}
+	return 1.0f; // 通常時は1.0f
+}
+
+// GoldRushSkill のトリガーを取り出す
+bool SkillManager::PopGoldRushTrigger()
+{
+	for (auto& skill : skills_)
+	{
+		auto goldRush = dynamic_cast<GoldRushSkill*>(skill.get());
+		if (goldRush)
+		{
+			return goldRush->PopTrigger();
+		}
+	}
+	return false;
+}
+
 // ScoreBoostSkill の発動状態をチェックして倍率を返す
 int SkillManager::GetScoreMultiplier() const
 {
@@ -80,20 +108,6 @@ int SkillManager::GetScoreMultiplier() const
 		}
 	}
 	return 1; // 通常時は1倍
-}
-
-// CoinRainSkill のトリガーを取り出す
-bool SkillManager::PopCoinRainTrigger()
-{
-	for (auto& skill : skills_)
-	{
-		auto rain = dynamic_cast<CoinRainSkill*>(skill.get());
-		if (rain)
-		{
-			return rain->PopTrigger();
-		}
-	}
-	return false;
 }
 
 // コイン小型化スキルが有効か判定
