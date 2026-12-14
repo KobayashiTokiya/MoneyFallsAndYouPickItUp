@@ -22,15 +22,18 @@ public:
 	// 現在のスコア倍率を取得（ブースト中なら2倍、通常時は1倍）
 	int GetScoreMultiplier() const;
 
-	// コインの雨が発動したか判定する
-	bool PopCoinRainTrigger();
-
 	// コイン小型化スキルが有効か判定
 	bool IsSmallCoinActive() const;
 
 	// 時間スロー用パラメータ
 	bool IsTimeSlowed() const { return isMenuOpen_; }
 	float GetTimeScale() const { return isMenuOpen_ ? 0.1f : 1.0f; }
+
+	// コインの落下速度倍率を取得（発動中なら1.8倍、通常時は1.0倍）
+	float GetCoinSpeedMultiplier() const;
+
+	// ゴールドラッシュが発動したか判定する
+	bool PopGoldRushTrigger();
 private:
 	std::vector<std::unique_ptr<ISkill>> skills_;
 	bool isMenuOpen_ = false;

@@ -213,12 +213,12 @@
     <ClCompile Include="Scene\TitleScene.cpp" />
     <ClCompile Include="Scene\TitleStartMenuState.cpp" />
     <ClCompile Include="Skill\BigCupSkill.cpp" />
-    <ClCompile Include="Skill\CoinRainSkill.cpp" />
+    <ClCompile Include="Skill\GoldRushSkill.cpp" />
     <ClCompile Include="Skill\MagnetSkill.cpp" />
     <ClCompile Include="Skill\ScoreBoostSkill.cpp" />
     <ClCompile Include="Skill\SkillManager.cpp" />
     <ClCompile Include="Skill\SmallCoinSkill.cpp" />
-    <ClCompile Include="Skill\SpeedUpSkill.cpp" />
+    <ClCompile Include="Skill\CoinSpeedUpSkill.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Resource\shaders\BoxFilter.PS.hlsl">
@@ -376,13 +376,13 @@
     <ClInclude Include="Scene\TitleScene.h" />
     <ClInclude Include="Scene\TitleStartMenuState.h" />
     <ClInclude Include="Skill\BigCupSkill.h" />
-    <ClInclude Include="Skill\CoinRainSkill.h" />
+    <ClInclude Include="Skill\GoldRushSkill.h" />
     <ClInclude Include="Skill\ISkill.h" />
     <ClInclude Include="Skill\MagnetSkill.h" />
     <ClInclude Include="Skill\ScoreBoostSkill.h" />
     <ClInclude Include="Skill\SkillManager.h" />
     <ClInclude Include="Skill\SmallCoinSkill.h" />
-    <ClInclude Include="Skill\SpeedUpSkill.h" />
+    <ClInclude Include="Skill\CoinSpeedUpSkill.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="externals\DirectXTex\DirectXTex_Desktop_2022_Win10.vcxproj">

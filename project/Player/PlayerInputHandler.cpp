@@ -7,6 +7,10 @@ std::vector<std::unique_ptr<ICommand>> PlayerInputHandler::HandleInput()
 	std::vector<std::unique_ptr<ICommand>> commands;
 	Input* input = Input::GetInstance();
 
+	if (input->PushKey(DIK_LSHIFT) || input->PushKey(DIK_RSHIFT))
+	{
+		commands.push_back(std::make_unique<DashCommand>());
+	}
 	if (input->PushKey(DIK_W))
 	{
 		commands.push_back(std::make_unique<MoveCommand>(Vector3{ 0.0f, 0.0f, 1.0f }));

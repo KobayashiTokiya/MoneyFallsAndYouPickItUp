@@ -3,13 +3,13 @@
 
 class Player;
 
-class SpeedUpSkill : public ISkill
+class CoinSpeedUpSkill : public ISkill
 {
 public:
-	SpeedUpSkill() = default;
-	~SpeedUpSkill() override = default;
+	CoinSpeedUpSkill() = default;
+	~CoinSpeedUpSkill() override = default;
 
-	std::string GetName() const override { return "SPEED UP"; }
+	std::string GetName() const override { return "COIN SPEED UP"; }
 	int GetCost() const override { return 100; } // スコア100消費
 
 	bool Execute(Player* player, int& currentScore) override;
@@ -17,6 +17,8 @@ public:
 
 	bool IsActive() const override { return isActive_; }
 	float GetRemainingTime() const { return durationTimer_; }
+
+	float GetSpeedMultiplier()const{ return isActive_ ? kSpeedMultiplier_ : 1.0f; }
 
 private:
 	bool isActive_ = false;

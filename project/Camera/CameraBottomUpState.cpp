@@ -8,7 +8,7 @@ void CameraBottomUpState::Update(Camera* camera, const Vector3& targetPosition)
 {
 	// 座標と回転の計算（元の BottomUpUpdate の処理）
 	camera->SetTranslate({ targetPosition.x, 7.0f, targetPosition.z });
-	camera->SetRotate({ -1.5708f, 0.0f, 0.0f });
+	camera->SetRotate({ -1.57f, 0.0f, 0.0f });
 
 	// キー入力による状態遷移
 	if (!Input::GetInstance()->PushKey(DIK_E))

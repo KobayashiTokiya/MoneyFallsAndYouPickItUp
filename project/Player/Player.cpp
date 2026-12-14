@@ -52,7 +52,8 @@ void Player::ChangeState(std::unique_ptr<IPlayerState>newState)
 
 void Player::Move(const Vector3& direction, float timeScale)
 {
-	float currentSpeed = speed_ * speedMultiplier_;
+	float dashMult = isDashing_ ? kDashSpeedMultiplier_ : 1.0f;
+	float currentSpeed = speed_ * speedMultiplier_ * dashMult;
 	Vector3 move = {
 		direction.x * currentSpeed,
 		direction.y * currentSpeed,
@@ -79,6 +80,7 @@ void Player::Update(float timeScale)
 	}
 
 	isJumpRequested_ = false;
+	isDashing_ = false;
 
 	//限界値（最小 0.2倍 〜 最大 5.0倍）を設定して大きくなりすぎ・小さくなりすぎを防ぐ
 	const float kMinScale = 0.2f;

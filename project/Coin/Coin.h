@@ -28,6 +28,8 @@ public:
 	float GetRadius() const { return scale_.x; }
 
 	int GetScore()const { return score_; }
+	//コインのスコアを書き換える
+	void SetScore(int score) { score_ = score; }
 
 	void SetTexture(uint32_t texIndex)
 	{

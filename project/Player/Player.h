@@ -61,6 +61,9 @@ public:
 		return req;
 	}
 
+	// ダッシュ状態のセット・取得
+	void SetDashing(bool isDashing) { isDashing_ = isDashing; }
+	bool IsDashing() const { return isDashing_; }
 private:
 	Vector3 position_;
 	Vector3 scale_{ 1.0f, 1.5f, 1.0f }; // ★ 大きさ（デフォルト1.0）
@@ -80,5 +83,9 @@ private:
 
 	//ジャンプ要求フラグ
 	bool isJumpRequested_ = false;
+
+	// ダッシュ関連（Shift押しっぱなし方式）
+	bool isDashing_ = false;
+	const float kDashSpeedMultiplier_ = 1.8; // ダッシュ時の速度倍率（好みに合わせて調整）
 };
 

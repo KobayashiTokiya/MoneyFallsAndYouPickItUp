@@ -28,6 +28,8 @@ public:
 	//当たり判定用に全プールリストを取得
 	const std::vector<std::unique_ptr<Coin>>& GetAllCoins()const { return pool_; }
 
+	// 紫のマイナスコイン以外をすべて500円コインに変換する（ゴールドラッシュ用）
+	void ConvertPlusCoinsTo500();
 private:
 	//種類ごとのプールではなく生成済み全リストを保持するリスト
 	std::vector<std::unique_ptr<Coin>> pool_;

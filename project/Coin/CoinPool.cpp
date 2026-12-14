@@ -1,5 +1,6 @@
 #include "CoinPool.h"
 #include <cstdlib>
+#include "TextureManager.h" 
 
 void CoinPool::Initialize(size_t countPerType)
 {
@@ -90,4 +91,26 @@ size_t CoinPool::GetActiveCount() const
 		}
 	}
 	return count;
+}
+
+void CoinPool::ConvertPlusCoinsTo500()
+{
+	uint32_t coin500TexIndex = TextureManager::GetInstance()->GetSrvIndex("Resource/Coin(500).png");
+
+	for (auto& coin : pool_)
+	{
+		// 画面に出ていない（死亡/待機中）コインはスキップ
+		if (coin->IsDead())
+		{
+			continue;
+		}
+
+		// 紫のマイナスコイン（kCoinMinus500）以外をすべて500円に変える
+		if (coinTypes_[coin.get()] != CoinFactory::Type::kCoinMinus500)
+		{
+			coinTypes_[coin.get()] = CoinFactory::Type::kCoin500;
+			coin->SetScore(500);
+			coin->SetTexture(coin500TexIndex);
+		}
+	}
 }
